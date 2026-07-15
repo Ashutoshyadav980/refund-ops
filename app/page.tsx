@@ -1,12 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Bot, Inbox, Terminal } from 'lucide-react';
 import ChatInterface from '../components/ChatInterface';
 import AdminDashboard from '../components/AdminDashboard';
 import { Message, ReasoningLog, ValidationResults, Customer, Order, ExecutionRecord } from '../types';
 
 export default function Home() {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [userEmail, setUserEmail] = useState<string>('');
+
   const [activeTab, setActiveTab] = useState<'inbox' | 'operations'>('inbox');
   const [messages, setMessages] = useState<Message[]>([]);
   const [validationResults, setValidationResults] = useState<ValidationResults | null>(null);
@@ -18,6 +21,17 @@ export default function Home() {
   // Persistent registry history across session
   const [history, setHistory] = useState<ExecutionRecord[]>([]);
   const [activeRecord, setActiveRecord] = useState<ExecutionRecord | null>(null);
+
+  // Check auth session on mount
+  useEffect(() => {
+    const loggedIn = localStorage.getItem('isLoggedIn') === 'true';
+    if (!loggedIn) {
+      window.location.href = '/login';
+    } else {
+      setIsAuthenticated(true);
+      setUserEmail(localStorage.getItem('userEmail') || '');
+    }
+  }, []);
 
   const showToast = (message: string, type: 'success' | 'error') => {
     setToast({ message, type });
@@ -238,6 +252,18 @@ export default function Home() {
     showToast('Conversation history and metrics reset.', 'success');
   };
 
+  const handleSignOut = () => {
+    localStorage.removeItem('isLoggedIn');
+    localStorage.removeItem('userEmail');
+    localStorage.removeItem('userName');
+    window.location.href = '/login';
+  };
+
+  // Block rendering of UI components while verifying local session redirects
+  if (!isAuthenticated) {
+    return null;
+  }
+
   return (
     <div className="flex flex-col min-h-screen bg-zinc-950 text-zinc-100 antialiased selection:bg-zinc-800 selection:text-white">
       {/* Vercel/Linear-inspired top banner navigation */}
@@ -281,7 +307,18 @@ export default function Home() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-3">
+        {/* Profile and Settings Header elements */}
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2.5">
+            <span className="text-[10px] font-mono text-zinc-500 tracking-tight">{userEmail}</span>
+            <button
+              onClick={handleSignOut}
+              className="px-2.5 py-1 rounded-md border border-zinc-800 bg-zinc-900/60 hover:bg-zinc-800 hover:text-zinc-200 text-zinc-400 text-[10px] font-semibold cursor-pointer transition-all"
+            >
+              Sign Out
+            </button>
+          </div>
+          <div className="h-4 w-px bg-zinc-800"></div>
           <button
             onClick={handleResetHistory}
             className="px-3 py-1.5 rounded-lg border border-zinc-800 bg-zinc-900/40 hover:bg-zinc-900 text-zinc-400 hover:text-zinc-200 text-[11px] font-semibold cursor-pointer transition-all"
