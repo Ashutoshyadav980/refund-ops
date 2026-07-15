@@ -1,103 +1,332 @@
-import Image from "next/image";
+'use client';
+
+import React, { useState } from 'react';
+import { Bot, Inbox, Terminal } from 'lucide-react';
+import ChatInterface from '../components/ChatInterface';
+import AdminDashboard from '../components/AdminDashboard';
+import { Message, ReasoningLog, ValidationResults, Customer, Order, ExecutionRecord } from '../types';
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [activeTab, setActiveTab] = useState<'inbox' | 'operations'>('inbox');
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [validationResults, setValidationResults] = useState<ValidationResults | null>(null);
+  const [customer, setCustomer] = useState<Customer | null>(null);
+  const [order, setOrder] = useState<Order | null>(null);
+  const [isProcessing, setIsProcessing] = useState<boolean>(false);
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  // Persistent registry history across session
+  const [history, setHistory] = useState<ExecutionRecord[]>([]);
+  const [activeRecord, setActiveRecord] = useState<ExecutionRecord | null>(null);
+
+  const showToast = (message: string, type: 'success' | 'error') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 4000);
+  };
+
+  const handleSendMessage = async (text: string) => {
+    if (isProcessing) return;
+
+    // 1. Reset current active details from previous run
+    setValidationResults(null);
+    setCustomer(null);
+    setOrder(null);
+    
+    // Set a dummy active record for real-time visualization of the pending run
+    setActiveRecord({
+      id: 'TX-PENDING',
+      customerName: 'Awaiting Lookup...',
+      customerId: 'N/A',
+      orderId: 'N/A',
+      userMessage: text,
+      decision: 'undecided',
+      reason: '',
+      timestamp: new Date().toISOString(),
+      durationMs: 0,
+      logs: [],
+      customer: null,
+      order: null,
+      validationResults: null
+    });
+
+    // 2. Append User Message
+    const updatedMessages: Message[] = [...messages, { role: 'user', content: text }];
+    setMessages(updatedMessages);
+    setIsProcessing(true);
+
+    const finalState: {
+      customer: Customer | null;
+      order: Order | null;
+      validationResults: ValidationResults | null;
+      decision: 'approved' | 'rejected' | 'undecided';
+      reason: string;
+      logs: ReasoningLog[];
+    } = {
+      customer: null,
+      order: null,
+      validationResults: null,
+      decision: 'undecided',
+      reason: '',
+      logs: [],
+    };
+
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: text,
+          history: messages,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Server returned status code: ${response.status}`);
+      }
+
+      const reader = response.body?.getReader();
+      if (!reader) {
+        throw new Error('Failed to initialize streaming response body reader.');
+      }
+
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let accumulatedResponse = '';
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const parts = buffer.split('\n\n');
+        buffer = parts.pop() || '';
+
+        for (const part of parts) {
+          if (!part.trim()) continue;
+
+          const eventMatch = part.match(/^event:\s*(.*)$/m);
+          const dataMatch = part.match(/^data:\s*(.*)$/m);
+
+          if (eventMatch && dataMatch) {
+            const eventType = eventMatch[1].trim();
+            const dataStr = dataMatch[1].trim();
+
+            try {
+              const parsedData = JSON.parse(dataStr);
+
+              if (eventType === 'log') {
+                const { log, state } = parsedData;
+                
+                // Add unique logs to accumulator
+                const filtered = finalState.logs.filter((l) => l.id !== log.id);
+                const newLogs = [...filtered, log];
+                finalState.logs = newLogs;
+
+                // Update finalState fields dynamically
+                if (state) {
+                  if (state.decision) {
+                    finalState.decision = state.decision;
+                  }
+                  if (state.reason) {
+                    finalState.reason = state.reason;
+                  }
+                  if (state.validationResults) {
+                    setValidationResults(state.validationResults);
+                    finalState.validationResults = state.validationResults;
+                  }
+                  if (state.customer) {
+                    setCustomer(state.customer);
+                    finalState.customer = state.customer;
+                  }
+                  if (state.order) {
+                    setOrder(state.order);
+                    finalState.order = state.order;
+                  }
+                }
+
+                // Update active record in real time to feed details to dashboard
+                setActiveRecord({
+                  id: 'TX-ACTIVE',
+                  customerName: finalState.customer?.name || 'Processing...',
+                  customerId: finalState.customer?.id || 'CUST-LOOKUP',
+                  orderId: finalState.order?.orderId || 'ORD-LOOKUP',
+                  userMessage: text,
+                  decision: finalState.decision,
+                  reason: finalState.reason,
+                  timestamp: new Date().toISOString(),
+                  durationMs: newLogs.reduce((acc, l) => acc + (l.durationMs || 0), 0),
+                  logs: newLogs,
+                  customer: finalState.customer,
+                  order: finalState.order,
+                  validationResults: finalState.validationResults
+                });
+              } else if (eventType === 'token') {
+                const token = parsedData.token;
+                accumulatedResponse += token;
+
+                // Sync messages
+                setMessages((prev): Message[] => {
+                  const last = prev[prev.length - 1];
+                  if (last && last.role === 'assistant') {
+                    return [
+                      ...prev.slice(0, -1),
+                      { role: 'assistant', content: accumulatedResponse },
+                    ];
+                  } else {
+                    return [
+                      ...prev,
+                      { role: 'assistant', content: accumulatedResponse },
+                    ];
+                  }
+                });
+              }
+            } catch (err) {
+              console.error('Error parsing SSE packet:', err);
+            }
+          }
+        }
+      }
+
+      showToast('Agent execution completed successfully.', 'success');
+
+      // Create persistent record and insert to history registry
+      const record: ExecutionRecord = {
+        id: 'TX-' + Math.random().toString(36).substring(2, 9).toUpperCase(),
+        customerName: finalState.customer?.name || 'Anonymous',
+        customerId: finalState.customer?.id || 'CUST-UNKNOWN',
+        orderId: finalState.order?.orderId || 'ORD-UNKNOWN',
+        userMessage: text,
+        decision: finalState.decision,
+        reason: finalState.reason,
+        timestamp: new Date().toISOString(),
+        durationMs: finalState.logs.reduce((acc, l) => acc + (l.durationMs || 0), 0),
+        logs: finalState.logs,
+        customer: finalState.customer,
+        order: finalState.order,
+        validationResults: finalState.validationResults
+      };
+
+      setHistory(prev => [record, ...prev]);
+      setActiveRecord(record);
+
+    } catch (err: unknown) {
+      console.error('Connection error:', err);
+      const errMsg = err instanceof Error ? err.message : 'Connection lost during agent session.';
+      showToast(errMsg, 'error');
+      
+      setMessages((prev): Message[] => [
+        ...prev,
+        {
+          role: 'assistant',
+          content: 'I apologize, but I encountered a network error while executing the state graph. Please verify your connection and try again.',
+        },
+      ]);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleResetHistory = () => {
+    setMessages([]);
+    setValidationResults(null);
+    setCustomer(null);
+    setOrder(null);
+    setHistory([]);
+    setActiveRecord(null);
+    showToast('Conversation history and metrics reset.', 'success');
+  };
+
+  return (
+    <div className="flex flex-col min-h-screen bg-zinc-950 text-zinc-100 antialiased selection:bg-zinc-800 selection:text-white">
+      {/* Vercel/Linear-inspired top banner navigation */}
+      <header className="h-14 border-b border-zinc-800 bg-zinc-950 px-6 flex items-center justify-between shrink-0 sticky top-0 z-40">
+        <div className="flex items-center gap-6">
+          <div className="flex items-center gap-2">
+            <div className="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300">
+              <Bot size={15} />
+            </div>
+            <span className="text-xs font-semibold tracking-wide text-zinc-100">
+              aether.ops
+            </span>
+          </div>
+
+          <div className="h-4 w-px bg-zinc-800"></div>
+
+          {/* Navigation Tab selectors */}
+          <nav className="flex gap-1">
+            <button
+              onClick={() => setActiveTab('inbox')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                activeTab === 'inbox' 
+                  ? 'bg-zinc-900 border border-zinc-800 text-zinc-200 shadow-sm' 
+                  : 'border-transparent text-zinc-500 hover:text-zinc-300'
+              }`}
+            >
+              <Inbox size={13} />
+              Inbox
+            </button>
+            <button
+              onClick={() => setActiveTab('operations')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                activeTab === 'operations' 
+                  ? 'bg-zinc-900 border border-zinc-800 text-zinc-200 shadow-sm' 
+                  : 'border-transparent text-zinc-500 hover:text-zinc-300'
+              }`}
+            >
+              <Terminal size={13} />
+              Operations Dashboard
+            </button>
+          </nav>
         </div>
+
+        <div className="flex items-center gap-3">
+          <button
+            onClick={handleResetHistory}
+            className="px-3 py-1.5 rounded-lg border border-zinc-800 bg-zinc-900/40 hover:bg-zinc-900 text-zinc-400 hover:text-zinc-200 text-[11px] font-semibold cursor-pointer transition-all"
+          >
+            Clear Data
+          </button>
+        </div>
+      </header>
+
+      {/* Main Workspace Layout */}
+      <main className="flex-1 p-4 md:p-6 overflow-hidden flex flex-col dashboard-grid max-w-7xl mx-auto w-full">
+        {activeTab === 'inbox' ? (
+          <div className="flex-1 h-full min-h-0">
+            <ChatInterface
+              messages={messages}
+              isProcessing={isProcessing}
+              onSendMessage={handleSendMessage}
+              customer={customer}
+              order={order}
+              validationResults={validationResults}
+            />
+          </div>
+        ) : (
+          <div className="flex-1 h-full min-h-0">
+            <AdminDashboard
+              history={history}
+              activeRecord={activeRecord}
+              onSelectRecord={setActiveRecord}
+              isProcessing={isProcessing}
+            />
+          </div>
+        )}
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+
+      {/* Toast Notification Pop-up */}
+      {toast && (
+        <div className={`fixed bottom-6 right-6 px-4 py-3 rounded-lg border shadow-lg flex items-center gap-2.5 z-50 text-[11px] font-semibold animate-in slide-in-from-bottom-5 duration-200 ${
+          toast.type === 'success' 
+            ? 'bg-zinc-900 border-zinc-800 text-emerald-400' 
+            : 'bg-zinc-900 border-zinc-800 text-rose-400'
+        }`}>
+          <span className={`w-1.5 h-1.5 rounded-full ${toast.type === 'success' ? 'bg-emerald-500' : 'bg-rose-500'}`}></span>
+          <span>{toast.message}</span>
+        </div>
+      )}
     </div>
   );
 }

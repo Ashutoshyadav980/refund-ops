@@ -1,0 +1,362 @@
+[
+  {
+    "id": "CUST-001",
+    "name": "Alice Smith",
+    "email": "alice.smith@example.com",
+    "phone": "+1-555-0101",
+    "address": "123 Maple St, Seattle, WA 98101",
+    "orders": [
+      {
+        "orderId": "ORD-1001",
+        "purchaseDate": "2026-07-05T10:00:00Z",
+        "deliveryStatus": "delivered",
+        "productName": "Wireless Noise-Canceling Headphones",
+        "productType": "physical",
+        "price": 149.99,
+        "isUsed": false,
+        "paymentStatus": "paid",
+        "previousRefund": {
+          "refunded": false,
+          "date": null
+        },
+        "description": "Item was defective upon arrival - left earbud has static sound."
+      }
+    ]
+  },
+  {
+    "id": "CUST-002",
+    "name": "Bob Jones",
+    "email": "bob.jones@example.com",
+    "phone": "+1-555-0102",
+    "address": "456 Oak Ave, Austin, TX 78701",
+    "orders": [
+      {
+        "orderId": "ORD-1002",
+        "purchaseDate": "2026-05-11T14:30:00Z",
+        "deliveryStatus": "delivered",
+        "productName": "Ergonomic Office Chair",
+        "productType": "physical",
+        "price": 299.99,
+        "isUsed": true,
+        "paymentStatus": "paid",
+        "previousRefund": {
+          "refunded": false,
+          "date": null
+        },
+        "description": "Customer wants refund due to back pain after 2 months."
+      }
+    ]
+  },
+  {
+    "id": "CUST-003",
+    "name": "Charlie Brown",
+    "email": "charlie.brown@example.com",
+    "phone": "+1-555-0103",
+    "address": "789 Pine Rd, Chicago, IL 60601",
+    "orders": [
+      {
+        "orderId": "ORD-1003",
+        "purchaseDate": "2026-07-10T09:15:00Z",
+        "deliveryStatus": "delivered",
+        "productName": "E-Gift Card $50",
+        "productType": "giftcard",
+        "price": 50.00,
+        "isUsed": false,
+        "paymentStatus": "paid",
+        "previousRefund": {
+          "refunded": false,
+          "date": null
+        },
+        "description": "Gift card bought for friend, no longer needed."
+      }
+    ]
+  },
+  {
+    "id": "CUST-004",
+    "name": "David Miller",
+    "email": "david.miller@example.com",
+    "phone": "+1-555-0104",
+    "address": "101 Elm St, Denver, CO 80201",
+    "orders": [
+      {
+        "orderId": "ORD-1004",
+        "purchaseDate": "2026-07-03T11:00:00Z",
+        "deliveryStatus": "delivered",
+        "productName": "Mechanical Gaming Keyboard",
+        "productType": "physical",
+        "price": 89.99,
+        "isUsed": false,
+        "paymentStatus": "refunded",
+        "previousRefund": {
+          "refunded": true,
+          "date": "2026-07-06T15:00:00Z"
+        },
+        "description": "Refund was processed last week for this order."
+      }
+    ]
+  },
+  {
+    "id": "CUST-005",
+    "name": "Eva Green",
+    "email": "eva.green@example.com",
+    "phone": "+1-555-0105",
+    "address": "202 Birch Dr, Boston, MA 02101",
+    "orders": [
+      {
+        "orderId": "ORD-1005",
+        "purchaseDate": "2026-07-07T16:45:00Z",
+        "deliveryStatus": "delivered",
+        "productName": "Photoshop Mastery Course (E-Book)",
+        "productType": "digital",
+        "price": 29.99,
+        "isUsed": false,
+        "paymentStatus": "paid",
+        "previousRefund": {
+          "refunded": false,
+          "date": null
+        },
+        "description": "Digital download code, customer claims they selected wrong version."
+      }
+    ]
+  },
+  {
+    "id": "CUST-006",
+    "name": "Frank Wright",
+    "email": "frank.wright@example.com",
+    "phone": "+1-555-0106",
+    "address": "303 Cedar St, San Francisco, CA 94101",
+    "orders": [
+      {
+        "orderId": "ORD-1006",
+        "purchaseDate": "2026-06-30T10:00:00Z",
+        "deliveryStatus": "delivered",
+        "productName": "Premium Leather Boots",
+        "productType": "physical",
+        "price": 180.00,
+        "isUsed": true,
+        "paymentStatus": "paid",
+        "previousRefund": {
+          "refunded": false,
+          "date": null
+        },
+        "description": "Boots were worn outside and have mud/creases on leather."
+      }
+    ]
+  },
+  {
+    "id": "CUST-007",
+    "name": "Grace Lee",
+    "email": "grace.lee@example.com",
+    "phone": "+1-555-0107",
+    "address": "404 Spruce Ln, Seattle, WA 98102",
+    "orders": [
+      {
+        "orderId": "ORD-1007",
+        "purchaseDate": "2026-07-12T12:00:00Z",
+        "deliveryStatus": "shipped",
+        "productName": "Smart Fitness Watch",
+        "productType": "physical",
+        "price": 199.99,
+        "isUsed": false,
+        "paymentStatus": "paid",
+        "previousRefund": {
+          "refunded": false,
+          "date": null
+        },
+        "description": "Watch is currently in transit. Customer wants refund before it arrives."
+      }
+    ]
+  },
+  {
+    "id": "CUST-008",
+    "name": "Henry Davis",
+    "email": "henry.davis@example.com",
+    "phone": "+1-555-0108",
+    "address": "505 Willow Way, Atlanta, GA 30301",
+    "orders": [
+      {
+        "orderId": "ORD-1008",
+        "purchaseDate": "2026-06-25T14:00:00Z",
+        "deliveryStatus": "delivered",
+        "productName": "Electric Coffee Grinder",
+        "productType": "physical",
+        "price": 45.00,
+        "isUsed": false,
+        "paymentStatus": "paid",
+        "previousRefund": {
+          "refunded": false,
+          "date": null
+        },
+        "description": "Grinder motor won't turn on. Unused box opened."
+      }
+    ]
+  },
+  {
+    "id": "CUST-009",
+    "name": "Ivy Taylor",
+    "email": "ivy.taylor@example.com",
+    "phone": "+1-555-0109",
+    "address": "606 Poplar Pl, Miami, FL 33101",
+    "orders": [
+      {
+        "orderId": "ORD-1009",
+        "purchaseDate": "2026-07-01T08:30:00Z",
+        "deliveryStatus": "delivered",
+        "productName": "Ceramic Dinnerware Set (16-piece)",
+        "productType": "physical",
+        "price": 120.00,
+        "isUsed": false,
+        "paymentStatus": "paid",
+        "previousRefund": {
+          "refunded": false,
+          "date": null
+        },
+        "description": "Two plates arrived shattered inside the package."
+      }
+    ]
+  },
+  {
+    "id": "CUST-010",
+    "name": "Jack White",
+    "email": "jack.white@example.com",
+    "phone": "+1-555-0110",
+    "address": "707 Chestnut Dr, Phoenix, AZ 85001",
+    "orders": [
+      {
+        "orderId": "ORD-1010",
+        "purchaseDate": "2026-06-01T15:30:00Z",
+        "deliveryStatus": "delivered",
+        "productName": "Waterproof Bluetooth Speaker",
+        "productType": "physical",
+        "price": 59.99,
+        "isUsed": true,
+        "paymentStatus": "paid",
+        "previousRefund": {
+          "refunded": false,
+          "date": null
+        },
+        "description": "Speaker is scratched and has signs of water-exposure wear."
+      }
+    ]
+  },
+  {
+    "id": "CUST-011",
+    "name": "Karen Black",
+    "email": "karen.black@example.com",
+    "phone": "+1-555-0111",
+    "address": "808 Cypress St, Portland, OR 97201",
+    "orders": [
+      {
+        "orderId": "ORD-1011",
+        "purchaseDate": "2026-07-02T13:45:00Z",
+        "deliveryStatus": "delivered",
+        "productName": "Acoustic Guitar",
+        "productType": "physical",
+        "price": 250.00,
+        "isUsed": false,
+        "paymentStatus": "pending",
+        "previousRefund": {
+          "refunded": false,
+          "date": null
+        },
+        "description": "Payment authorization check failed. Order is unpaid."
+      }
+    ]
+  },
+  {
+    "id": "CUST-012",
+    "name": "Leo Martin",
+    "email": "leo.martin@example.com",
+    "phone": "+1-555-0112",
+    "address": "909 Larch Way, Salt Lake City, UT 84101",
+    "orders": [
+      {
+        "orderId": "ORD-1012",
+        "purchaseDate": "2026-07-14T10:00:00Z",
+        "deliveryStatus": "delivered",
+        "productName": "Antivirus Software Subscription (1 Year)",
+        "productType": "digital",
+        "price": 49.99,
+        "isUsed": false,
+        "paymentStatus": "paid",
+        "previousRefund": {
+          "refunded": false,
+          "date": null
+        },
+        "description": "Digital licensing key emailed to customer."
+      }
+    ]
+  },
+  {
+    "id": "CUST-013",
+    "name": "Mia Clark",
+    "email": "mia.clark@example.com",
+    "phone": "+1-555-0113",
+    "address": "111 Magnolia Dr, San Diego, CA 92101",
+    "orders": [
+      {
+        "orderId": "ORD-1013",
+        "purchaseDate": "2026-07-14T11:30:00Z",
+        "deliveryStatus": "delivered",
+        "productName": "Starbucks Gift Card $25",
+        "productType": "giftcard",
+        "price": 25.00,
+        "isUsed": false,
+        "paymentStatus": "paid",
+        "previousRefund": {
+          "refunded": false,
+          "date": null
+        },
+        "description": "Digital gift card delivered via email."
+      }
+    ]
+  },
+  {
+    "id": "CUST-014",
+    "name": "Nathan Hall",
+    "email": "nathan.hall@example.com",
+    "phone": "+1-555-0114",
+    "address": "222 Tulip Ave, Las Vegas, NV 89101",
+    "orders": [
+      {
+        "orderId": "ORD-1014",
+        "purchaseDate": "2026-06-28T09:00:00Z",
+        "deliveryStatus": "delivered",
+        "productName": "LED Desk Lamp",
+        "productType": "physical",
+        "price": 35.00,
+        "isUsed": false,
+        "paymentStatus": "paid",
+        "previousRefund": {
+          "refunded": false,
+          "date": null
+        },
+        "description": "USB power cable is frayed in package, unit won't light up."
+      }
+    ]
+  },
+  {
+    "id": "CUST-015",
+    "name": "Olivia Adams",
+    "email": "olivia.adams@example.com",
+    "phone": "+1-555-0115",
+    "address": "333 Maplewood Rd, Nashville, TN 37201",
+    "orders": [
+      {
+        "orderId": "ORD-1015",
+        "purchaseDate": "2026-07-11T16:00:00Z",
+        "deliveryStatus": "delivered",
+        "productName": "Stainless Steel Water Bottle",
+        "productType": "physical",
+        "price": 22.50,
+        "isUsed": false,
+        "paymentStatus": "paid",
+        "previousRefund": {
+          "refunded": false,
+          "date": null
+        },
+        "description": "Unopened package, customer changed mind and wants a return."
+      }
+    ]
+  }
+]
